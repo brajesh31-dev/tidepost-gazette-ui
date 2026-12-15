@@ -90,12 +90,35 @@ try{
    for(let i=0;i<n;i++)await key('ArrowDown','ArrowDown',40);
    await key('Enter','Enter',13);
   };
+  const bindLever=async()=>{
+   await run(`window.leverPoint=y=>{const matrix=el('svg').getScreenCTM(),p=new DOMPoint(653,y).matrixTransform(matrix);return {x:p.x,y:p.y};};el('svg').scrollIntoView({block:'center'});`);
+   await delay(150);
+  };
+  const mouseLever=async(type,y)=>cdp('Input.dispatchMouseEvent',{type,...await run('leverPoint('+y+')'),button:'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+  await run("window.widget=document.querySelector('tidepost-lead-story');window.panel=widget.shadowRoot;window.el=s=>panel.querySelector(s);");
+  await bindLever();await capture('refit-01-before');
+  await chooseLead(1);await bindLever();
+  await mouseLever('mousePressed',117);await mouseLever('mouseMoved',183);await delay(100);
+  assert.ok(await run("Number(el('svg').dataset.pressure)>0.5"));
+  assert.equal(await run('widget.selected.id'),'ferry');
+  await mouseLever('mouseReleased',183);
+  assert.equal(await run('widget.selected.id'),'ferry');
+  await mouseLever('mousePressed',117);await mouseLever('mouseMoved',230);await delay(130);
+  assert.ok(await run("Number(el('svg').dataset.pressure)>=.83"));assert.equal(await run('widget.selected.id'),'ferry');
+  assert.notEqual(await run("getComputedStyle(el('.grainRoll')).transform"),'none');
+  await capture('refit-02-press');
+  await mouseLever('mouseReleased',230);await delay(740);
+  assert.equal(await run('widget.selected.id'),'boardwalk');
+  assert.equal(await run("el('svg').classList.contains('pressed')"),false);
+  assert.equal(await run("el('svg').classList.contains('registered')"),true);
+  assert.match(await run("el('.sheet-label').textContent"),/IMPRESSION LOCKED/);
+  await capture('refit-03-settled');
   await isolate('lead-story');
   await run("window.changes=[];for(const type of ['tidepost-lead-preview','tidepost-lead-cancel','tidepost-lead-commit'])widget.addEventListener(type,e=>changes.push([type,e.detail.id,e.composed]));");
   await chooseLead(2);
   assert.equal(await run('widget.preview.id'),'lights');assert.equal(await run('widget.selected.id'),'ferry');assert.equal(await run("el('.commit').disabled"),true);
   await key('Escape','Escape',27);assert.equal(await run('widget.preview.id'),'ferry');
-  await chooseLead(1);assert.equal(await run('widget.preview.id'),'boardwalk');assert.equal(await run("getComputedStyle(el('.imprint')).transitionDelay"),'0.12s');
+  await chooseLead(1);assert.equal(await run('widget.preview.id'),'boardwalk');assert.equal(await run("getComputedStyle(el('.imprint')).transitionDelay"),'0.07s');
   assert.match(await run("el('.headline').textContent"),/reading room/);
   await capture('lead-story');
   await run("el('.commit').focus()");await key(' ','Space',32);
@@ -138,10 +161,23 @@ try{
    await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...pos,id:0}]});
    await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await delay(90);
   };
+  await isolate('lead-story');await chooseLead(2);await bindLever();
+  const touchLever=async(type,y)=>cdp('Input.dispatchTouchEvent',{type,touchPoints:y===undefined?[]:[{...await run('leverPoint('+y+')'),id:0}]});
+  await touchLever('touchStart',117);await touchLever('touchMove',230);await delay(90);await touchLever('touchEnd');
+  assert.equal(await run('widget.selected.id'),'ferry');
+  await chooseLead(1);await bindLever();
+  await touchLever('touchStart',117);await touchLever('touchMove',208);await delay(90);await touchLever('touchCancel');
+  assert.equal(await run('widget.selected.id'),'ferry');assert.equal(await run("el('svg').classList.contains('loading')"),false);
+  await touchLever('touchStart',117);await touchLever('touchMove',230);await delay(110);
+  assert.ok(await run("Number(el('svg').dataset.pressure)>=.83"));
+  await capture('refit-04-mobile');
+  await touchLever('touchEnd');
+  assert.equal(await run('widget.selected.id'),'boardwalk');
+  assert.equal(await run("getComputedStyle(el('.roller')).animationName"),'none');
   await isolate('lead-story');await chooseLead(1);await tap('.cancel');
   assert.equal(await run('widget.preview.id'),'ferry');
   await chooseLead(1);await tap('.commit');assert.equal(await run('widget.selected.id'),'boardwalk');
-  assert.equal(await run("getComputedStyle(el('.mast')).transitionDuration"),'0s');
+  assert.equal(await run("getComputedStyle(el('.masthead')).transitionDuration"),'0s');
   for(const [slug,selector,text,read,expect] of cases){
    await isolate(slug);await tap(selector);
    assert.equal(await run(`panel.activeElement===el(${JSON.stringify(selector)})`),true,slug);
@@ -152,6 +188,24 @@ try{
   await isolate('coverage-checklist');await tap('input[type=checkbox]');
   assert.equal(await run('widget.result.done'),1);
   assert.equal(await run("getComputedStyle(el('.sample')).animationName"),'none');
+  if(process.env.SCREENSHOT_DIR){
+   const {writeFile}=await import('node:fs/promises');
+   await cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:1600,deviceScaleFactor:1,mobile:false});
+   await open('/');
+   await run(`(()=>{const style=document.createElement('style');
+    style.textContent='body{min-height:0}header,footer{display:none}main{max-width:none;padding:28px 42px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;row-gap:12px}.headplate{grid-column:1/-1;margin:0;padding:10px 0 0}.headplate h1{font-size:54px}.headplate p{display:none}.instrument{display:block;border-top:1px solid #a9b4b7;padding:8px 0 0;margin:0}.instrument h2{font-size:22px;margin:2px 0 4px}.instrument>p{display:none}.instrument [class=edition]{font-size:9px}.instrument>tidepost-lead-story{background:none;border:0;box-shadow:none;padding:0}';
+    document.head.append(style);
+    for(const item of document.querySelectorAll('.instrument')){
+     const host=item.lastElementChild,root=host.shadowRoot;
+     for(const el of root.children)if(!['STYLE','svg'].includes(el.tagName)&&!el.classList.contains('bed'))el.style.setProperty('display','none','important');
+     const svg=root.querySelector('svg');svg.style.height='239px';svg.style.width='100%';
+    }
+   })()`);
+   await delay(520);
+   const metrics=await cdp('Page.getLayoutMetrics');
+   const shot=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:1440,height:metrics.cssContentSize.height,scale:1}});
+   await writeFile(join(process.env.SCREENSHOT_DIR,'tidepost-refit-05-contact-sheet.png'),Buffer.from(shot.data,'base64'));
+  }
   assert.deepEqual(exceptions,[]);
   console.log('Tidepost gallery and 10 standalone routes: real keyboard editing, direct state changes, 390px touch, staged proof and reduced motion passed.');
 }finally{
