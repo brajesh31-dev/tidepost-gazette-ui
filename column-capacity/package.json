@@ -1,0 +1,18 @@
+{
+  "name": "@brajesh31-dev/tidepost-gazette-ui-column-capacity",
+  "description": "Estimate the word budget after reserving lines for art.",
+  "version": "1.0.0",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "sideEffects": true,
+  "exports": "./column-capacity.js",
+  "files": [
+    "column-capacity.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
