@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /lead-story
+      - /column-capacity
+      - /reading-time
+      - /deadline-order
+      - /attribution-tally
+      - /coverage-checklist
+      - /headline-proof
+      - /edition-window
+      - /fact-check-ledger
+      - /photo-crop-loss
+    schedule:
+      interval: weekly
