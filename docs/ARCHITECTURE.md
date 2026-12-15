@@ -15,3 +15,5 @@ flowchart LR
 ```
 
 Lead commitment is independent of the roller or overlay's animation. Deadlines use entered UTC timestamps; the edition window uses fixed entered offsets and never guesses daylight-saving rules. Attribution and fact-check models tally recorded assertions but never establish evidence quality or license rights. Headline fitting preserves supplied words and measures grapheme cells as a proof, not proportional-font layout. The crop tool computes integer geometry without loading any imagery.
+
+Lead Story's optional pointer-captured press path exposes a finite load position in the SVG press bed. Releasing at the detent checks the same verified/word-limit guard as the native commit button; pointer cancellation only unloads the machine. CSS rolls grain and compresses the press without changing whether the business action occurs. The nine secondary illustrations show model state: actual dates project flags, proportional reading bounds stretch ribbons, credit gaps fill separate slugs, selected topics alter individual tags, the type galley retains exact line breaks, and the negative viewer darkens the crop area that would be discarded.
