@@ -1,0 +1,18 @@
+{
+  "name": "@brajesh31-dev/tidepost-gazette-ui-photo-crop-loss",
+  "description": "Estimate the pixel rectangle and discarded area for a requested aspect ratio.",
+  "version": "1.0.0",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "sideEffects": true,
+  "exports": "./photo-crop-loss.js",
+  "files": [
+    "photo-crop-loss.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
