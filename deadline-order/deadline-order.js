@@ -18,13 +18,16 @@ const spec={
  engraving:`<path d="M67 62h546v150H67Z" fill="#1a395d" stroke="#aac0d1"/><path d="M87 177h506m-490 13h474" stroke="#aac0d1" fill="none"/><path class="etch" d="M88 108q85 15 166 1t168 3 170-2m-500 12q85 16 166 1t168 3 170-2"/><path d="M89 68v109m500-109v109" stroke="#e0a77a" stroke-width="2"/>`,
  read:r=>`First in selected order: ${r.first} · ${r.past} past deadline.`,
  rows:r=>r.rows.map(x=>[x.label,x.rank,x.minutes]),
- paint:r=>r.rows.slice(0,8).map((x,i)=>{
-  const offset=117+i*62,y=72+13*x.rank;
-  return `<g class="pulse" style="animation-delay:${i*27}ms"><path d="M${offset} ${y}v72" stroke="#efa977"/><path d="M${offset} ${y}h37l-8 14 8 14h-37Z" fill="url(#${x.minutes<0?'rust':'leaf'})" stroke="#e4c7a6"/><text x="${offset+13}" y="${y+15}" class="readout">${x.rank}</text></g>`;
- }).join('')
+ paint:r=>{
+  const rows=r.rows.slice(0,10),low=Math.min(0,...rows.map(x=>x.minutes)),high=Math.max(1,...rows.map(x=>x.minutes)),at=n=>104+472*(n-low)/(high-low);const zero=at(0);
+  return `<path d="M${zero} 68v125" stroke="#ffcc90" stroke-dasharray="4 3"/><text x="${zero}" y="203" text-anchor="middle" class="caption" style="font-size:9px">NOW</text>`+rows.map((x,i)=>{
+   const stem=at(x.minutes),offset=Math.max(92,Math.min(570,stem+(i%3-1)*12)),y=81+i%4*24;
+   return `<g class="pulse" style="animation-delay:${i*24}ms"><path d="M${stem} 175Q${offset} 140 ${offset} ${y}" stroke="#e8ad7f" fill="none"/><path d="M${offset} ${y}h28l-6 11 6 11h-28Z" fill="url(#${x.minutes<0?'rust':'leaf'})" stroke="#e5c5a6"/><path d="M${offset+3} ${y+3}h20v15h-20Z" fill="url(#stipple)" opacity=".67"/><text x="${offset+10}" y="${y+11}" class="readout" style="font-size:12px">${i+1}</text></g>`;
+  }).join('');
+ }
 };
 const css=`<style>
-:host{display:block;color:#192e47;--line:#a0adbc}*{box-sizing:border-box}svg{display:block;width:100%;height:auto;overflow:visible}.etch{fill:none;stroke:#b4cae1;stroke-width:1.2;opacity:.45}.caption{fill:#fff1d5;font:11px ui-monospace,monospace;letter-spacing:1.5px}.readout{fill:#fff7d9;dominant-baseline:middle;text-anchor:middle;font:18px Georgia,serif}.pulse{transform-box:fill-box;transform-origin:center;animation:press .39s cubic-bezier(.2,.7,.32,1.12) both}.veil{animation:ink .42s .09s both}.accent{animation:ink .39s .16s both}@keyframes press{from{transform:translateY(4px) scaleY(.94)}to{transform:none}}@keyframes ink{from{opacity:.22}to{opacity:1}}fieldset{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin:.7rem 0;border:1px solid var(--line);border-radius:.55rem;padding:.65rem}legend{padding:0 .35rem;font-weight:650}label{display:grid;align-content:start;gap:.2rem;flex:1 1 8rem;min-width:0}.wide{flex-basis:100%}input,textarea,select{font:inherit;width:100%;max-width:100%;min-height:44px;color:#183b66;background:#fffaf0;border:1px solid #829ab2;border-radius:.36rem;padding:.5rem}textarea{resize:vertical}input[type=date]{color-scheme:dark}:focus-visible{outline:3px solid #0758b5;outline-offset:3px}.help{color:#385b7a;font-size:.89rem;margin:0}.read{font-weight:650;margin:.6rem 0}.read:empty,.error:empty{display:none}.error{color:#9b3824}.stale{opacity:.7}table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:.55rem;font-variant-numeric:tabular-nums}th,td{padding:.32rem .2rem;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #98adc0}caption{text-align:left;color:#385b7a}
+:host{display:block;color:#192e47;--line:#a0adbc}*{box-sizing:border-box}svg{display:block;width:100%;height:auto;overflow:visible}.etch{fill:none;stroke:#b4cae1;stroke-width:1.2;opacity:.45}.caption{fill:#fff1d5;font:11px ui-monospace,monospace;letter-spacing:1.5px}.readout{fill:#fff7d9;dominant-baseline:middle;text-anchor:middle;font:18px Georgia,serif}.pulse{transform-box:fill-box;transform-origin:center;animation:press .39s cubic-bezier(.2,.7,.32,1.12) both}.veil{animation:ink .42s .09s both}.accent{animation:ink .39s .16s both}@keyframes press{from{transform:translateY(4px) scaleY(.94)}to{transform:none}}@keyframes ink{from{opacity:.22}to{opacity:1}}fieldset{min-inline-size:0;display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin:.7rem 0;border:1px solid var(--line);border-radius:.55rem;padding:.65rem}legend{padding:0 .35rem;font-weight:650}label{display:grid;align-content:start;gap:.2rem;flex:1 1 8rem;min-width:0}.wide{flex-basis:100%}input,textarea,select{min-inline-size:0;font:inherit;width:100%;max-width:100%;min-height:44px;color:#183b66;background:#fffaf0;border:1px solid #829ab2;border-radius:.36rem;padding:.5rem}textarea{resize:vertical}input[type=date]{color-scheme:dark}:focus-visible{outline:3px solid #0758b5;outline-offset:3px}.help{color:#385b7a;font-size:.89rem;margin:0}.read{font-weight:650;margin:.6rem 0}.read:empty,.error:empty{display:none}.error{color:#9b3824}.stale{opacity:.7}table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:.55rem;font-variant-numeric:tabular-nums}th,td{padding:.32rem .2rem;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #98adc0}caption{text-align:left;color:#385b7a}
 .pulse{transform-origin:left top;animation-name:flag}@keyframes flag{from{transform:rotate(-8deg) skewY(-9deg);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.pulse,.veil,.accent{animation:none}}
 </style>`;
@@ -35,10 +38,14 @@ const defs=`<defs>
 <linearGradient id="rust" x2=".25" y2="1"><stop stop-color="#ffd39b"/><stop offset=".52" stop-color="#e77943"/><stop offset="1" stop-color="#a74933"/></linearGradient>
 <pattern id="stipple" width="13" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#f4e1b6" opacity=".25"/><path d="M4 8h4m2-6h2" stroke="#f4e1b6" stroke-width=".6" opacity=".24"/></pattern></defs>`;
 const art=`<svg aria-hidden="true" viewBox="0 0 680 300">${defs}
-<path d="M27 14h626l15 16v240l-15 15H27l-15-15V30Z" fill="url(#metal)" stroke="#94a7b9"/>
-<path d="M38 26h604l14 13v220l-14 14H38l-14-14V40Z" fill="url(#paper)" stroke="#c0cfda"/>
-<path d="M38 26h604l14 13v220l-14 14H38l-14-14V40Z" fill="url(#stipple)"/>
-${spec.engraving}<g class="impression"></g><text x="42" y="255" class="caption">${spec.plate}</text></svg>`;
+<defs><filter id="footShadow" x="-20%" y="-90%" width="140%" height="280%"><feGaussianBlur stdDeviation="9"/></filter>
+<pattern id="veneer" width="18" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h4m3 4h8m-10 2h3" stroke="#e8d2a7" opacity=".45" stroke-width=".45"/></pattern></defs>
+<ellipse cx="338" cy="236" rx="292" ry="24" fill="#173e58" opacity=".30" filter="url(#footShadow)"/>
+<path d="M53 37l574-3 24 13 12 185-19 20-585 4-34-25 1-171Z" fill="#d0bda3" stroke="#536b81" stroke-width="1.1"/>
+<path d="M53 37l574-3 24 13 12 185-19 20-585 4-34-25 1-171Z" fill="url(#veneer)" opacity=".70"/>
+<path d="M53 37l574-3 24 13 12 185-19 20-585 4-34-25 1-171Z" transform="translate(14 9) scale(.958 .93)" fill="#2c4964" stroke="#20394f" stroke-width="1.3"/>
+<path d="M54 58l568-4m-559 179 575-7" fill="none" stroke="#ecd0a3" opacity=".63" stroke-width=".91"/>
+${spec.engraving}<g class="impression"></g><text x="76" y="244" class="caption" style="font-size:8.5px">${spec.plate}</text></svg>`;
 const field=([key,label,type,config={}])=>{
  const desc=config.help?`<small class="help" id="hint-${key}">${escape(config.help)}</small>`:'',a=`data-name="${key}" ${desc?`aria-describedby="hint-${key}"`:''}`;
  return `<label class="${type==='textarea'?'wide':''}">${escape(label)}${type==='textarea'?`<textarea rows="3" ${a}></textarea>`:type==='select'?`<select ${a}>${config.options.map(([v,w])=>`<option value="${escape(v)}">${escape(w)}</option>`).join('')}</select>`:`<input type="${type}" ${a} ${type==='number'?`min="${config.min??0}" max="${config.max??999999}" step="1"`:''} required>`}${desc}</label>`;
