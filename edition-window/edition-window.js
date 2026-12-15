@@ -1,5 +1,5 @@
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const localDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)&&Number.isFinite(Date.parse(v+'Z'))&&new Date(v+'Z').toISOString().slice(0,16)===v;
+const localDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)&&v.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(v+'Z'))&&new Date(v+'Z').toISOString().slice(0,16)===v;
 const offset=v=>{
  const m=/^([+-])(\d\d):(\d\d)$/.exec(v);if(!m||+m[2]>14||+m[3]>59||+m[2]===14&&+m[3]>0)return null;
  return (m[1]==='-'?-1:1)*(+m[2]*60 + +m[3]);
@@ -10,7 +10,7 @@ export function editionWindow({opens,closes,zoneOffset,readerOffset}){
  const start=Date.parse(opens+'Z')-zone*60000,end=Date.parse(closes+'Z')-zone*60000;
  if(end<=start||end-start>14*86400000)throw new RangeError('Closing must follow opening by 1 minute to 14 days.');
  const asOffset=(n,o)=>new Date(n+o*60000).toISOString().slice(0,16).replace('T',' ');
- return {minutes:(end-start)/60000,utc:[asOffset(start,0),asOffset(end,0)],reader:[asOffset(start,reader),asOffset(end,reader)],zoneOffset,readerOffset};
+ return {minutes:(end-start)/60000,edition:[asOffset(start,zone),asOffset(end,zone)],utc:[asOffset(start,0),asOffset(end,0)],reader:[asOffset(start,reader),asOffset(end,reader)],zoneOffset,readerOffset};
 }
 const spec={
  model:editionWindow,event:'tidepost-window',heading:'Edition clock',plate:'PLATE 08 · TWIN WATERFRONT CLOCKS',tableName:'Window in three datelines',columns:['Dateline','Opens','Closes'],
@@ -18,14 +18,15 @@ const spec={
  fields:[['opens','Opens locally','datetime-local'],['closes','Closes locally','datetime-local'],['zoneOffset','Edition UTC offset','text',{help:'Fixed offset, e.g. +05:30.'}],['readerOffset','Reader UTC offset','text',{help:'Enter the actual offset for the date; daylight-saving rules are not inferred.'}]],
  engraving:`<path d="M65 61h550v149H65Z" fill="#162f54" stroke="#b6c8d9"/><path d="M174 84h333m-333 105h333" fill="none" stroke="#b6c8d9" stroke-dasharray="5 6"/><path class="etch" d="M79 133h522"/><text x="338" y="224" text-anchor="middle" class="caption">UTC OPEN / CLOSE</text>`,
  read:r=>`${r.minutes} minutes · reader window ${r.reader[0]} to ${r.reader[1]} (${r.readerOffset}).`,
- rows:r=>[['UTC',...r.utc],['Reader '+r.readerOffset,...r.reader]],
+ rows:r=>[['Edition '+r.zoneOffset,...r.edition],['UTC',...r.utc],['Reader '+r.readerOffset,...r.reader]],
  paint:r=>r.utc.map((value,i)=>{
   const x=212+i*256,h=Number(value.slice(11,13)),m=Number(value.slice(14,16));
   return `<g class="pulse" style="animation-delay:${i*85}ms"><circle cx="${x}" cy="130" r="53" fill="#faedc8" stroke="#8ba5cb" stroke-width="3"/><circle cx="${x}" cy="130" r="45" fill="none" stroke="#456797" stroke-dasharray="2 7"/><path d="M${x} 132v-30" stroke="#1e517f" stroke-width="4" transform="rotate(${h*30+m*.5} ${x} 130)"/><path d="M${x} 134V95" stroke="#d96a3d" stroke-width="2" transform="rotate(${m*6} ${x} 130)"/><circle cx="${x}" cy="130" r="4" fill="#2e4b6d"/><text x="${x}" y="210" text-anchor="middle" class="caption">${value.slice(11)}</text></g>`;
  }).join('')
 };
 const css=`<style>
-:host{display:block;color:#192e47;--line:#a0adbc}*{box-sizing:border-box}svg{display:block;width:100%;height:auto;overflow:visible}.etch{fill:none;stroke:#b4cae1;stroke-width:1.2;opacity:.45}.caption{fill:#fff1d5;font:11px ui-monospace,monospace;letter-spacing:1.5px}.readout{fill:#fff7d9;dominant-baseline:middle;text-anchor:middle;font:18px Georgia,serif}.pulse{transform-box:fill-box;transform-origin:center;animation:press .39s cubic-bezier(.2,.7,.32,1.12) both}.veil{animation:ink .42s .09s both}.accent{animation:ink .39s .16s both}@keyframes press{from{transform:translateY(4px) scaleY(.94)}to{transform:none}}@keyframes ink{from{opacity:.22}to{opacity:1}}fieldset{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin:.7rem 0;border:1px solid var(--line);border-radius:.55rem;padding:.65rem}legend{padding:0 .35rem;font-weight:650}label{display:grid;align-content:start;gap:.2rem;flex:1 1 8rem;min-width:0}.wide{flex-basis:100%}input,textarea,select{font:inherit;width:100%;max-width:100%;min-height:44px;color:#183b66;background:#fffaf0;border:1px solid #829ab2;border-radius:.36rem;padding:.5rem}textarea{resize:vertical}input[type=date]{color-scheme:dark}:focus-visible{outline:3px solid #0758b5;outline-offset:3px}.help{color:#385b7a;font-size:.89rem;margin:0}.read{font-weight:650;margin:.6rem 0}.read:empty,.error:empty{display:none}.error{color:#9b3824}.stale{opacity:.7}table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:.55rem;font-variant-numeric:tabular-nums}th,td{padding:.32rem .2rem;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #98adc0}caption{text-align:left;color:#385b7a}
+:host{display:block;color:#192e47;--line:#a0adbc}*{box-sizing:border-box}svg{display:block;width:100%;height:auto;overflow:visible}.etch{fill:none;stroke:#b4cae1;stroke-width:1.2;opacity:.45}.caption{fill:#fff1d5;font:11px ui-monospace,monospace;letter-spacing:1.5px}.readout{fill:#fff7d9;dominant-baseline:middle;text-anchor:middle;font:18px Georgia,serif}.pulse{transform-box:fill-box;transform-origin:center;animation:press .39s cubic-bezier(.2,.7,.32,1.12) both}.veil{animation:ink .42s .09s both}.accent{animation:ink .39s .16s both}@keyframes press{from{transform:translateY(4px) scaleY(.94)}to{transform:none}}@keyframes ink{from{opacity:.22}to{opacity:1}}fieldset{min-inline-size:0;display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin:.7rem 0;border:1px solid var(--line);border-radius:.55rem;padding:.65rem}legend{padding:0 .35rem;font-weight:650}label{display:grid;align-content:start;gap:.2rem;flex:1 1 8rem;min-width:0}.wide{flex-basis:100%}input,textarea,select{min-inline-size:0;font:inherit;width:100%;max-width:100%;min-height:44px;color:#183b66;background:#fffaf0;border:1px solid #829ab2;border-radius:.36rem;padding:.5rem}textarea{resize:vertical}input[type=date]{color-scheme:dark}:focus-visible{outline:3px solid #0758b5;outline-offset:3px}.help{color:#385b7a;font-size:.89rem;margin:0}.read{font-weight:650;margin:.6rem 0}.read:empty,.error:empty{display:none}.error{color:#9b3824}.stale{opacity:.7}table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:.55rem;font-variant-numeric:tabular-nums}th,td{padding:.32rem .2rem;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #98adc0}caption{text-align:left;color:#385b7a}
+.pulse{animation-name:advance}@keyframes advance{from{transform:rotate(-11deg) scale(.93);opacity:.41}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.pulse,.veil,.accent{animation:none}}
 </style>`;
 const defs=`<defs>
