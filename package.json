@@ -1,0 +1,51 @@
+{
+  "name": "@brajesh31-dev/tidepost-gazette-ui",
+  "version": "1.0.0",
+  "description": "Ten offline newsroom edition controls with an original waterfront press aesthetic",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "sideEffects": true,
+  "exports": {
+    ".": "./tidepost-gazette-ui.js",
+    "./lead-story": "./lead-story/lead-story.js",
+    "./column-capacity": "./column-capacity/column-capacity.js",
+    "./reading-time": "./reading-time/reading-time.js",
+    "./deadline-order": "./deadline-order/deadline-order.js",
+    "./attribution-tally": "./attribution-tally/attribution-tally.js",
+    "./coverage-checklist": "./coverage-checklist/coverage-checklist.js",
+    "./headline-proof": "./headline-proof/headline-proof.js",
+    "./edition-window": "./edition-window/edition-window.js",
+    "./fact-check-ledger": "./fact-check-ledger/fact-check-ledger.js",
+    "./photo-crop-loss": "./photo-crop-loss/photo-crop-loss.js"
+  },
+  "files": [
+    "tidepost-gazette-ui.js",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "docs/tidepost-banner.svg",
+    "lead-story/lead-story.js",
+    "column-capacity/column-capacity.js",
+    "reading-time/reading-time.js",
+    "deadline-order/deadline-order.js",
+    "attribution-tally/attribution-tally.js",
+    "coverage-checklist/coverage-checklist.js",
+    "headline-proof/headline-proof.js",
+    "edition-window/edition-window.js",
+    "fact-check-ledger/fact-check-ledger.js",
+    "photo-crop-loss/photo-crop-loss.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/chromium.mjs",
+    "test:packages": "node tests/packages.mjs",
+    "build": "node tools/build.mjs"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
