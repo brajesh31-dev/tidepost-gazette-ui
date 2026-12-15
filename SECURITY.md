@@ -1,0 +1,2 @@
+# Security and privacy
+Inputs stay in memory by default. No stories, images, source lists, or private editorial log entries are uploaded. If an integrator stores emitted data, it must add its own access controls and retention policy. Report sensitive issues using an existing private maintainer channel or repository private vulnerability reporting. Do not post embargoed material, credentials, or private identities in issue repro steps.
