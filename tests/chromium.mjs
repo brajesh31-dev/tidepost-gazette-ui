@@ -154,10 +154,10 @@ try{
   await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   mobile=true;await open('/');
   assert.deepEqual(await run('[innerWidth,visualViewport.scale]'),[390,1],'responsive gallery');
-  const tap=async s=>{
-   assert.ok(selectors.has(s));
-   await run(`el(${JSON.stringify(s)}).scrollIntoView({block:"center"});`);await delay(110);
-   const pos=await run(`(()=>{const r=el(${JSON.stringify(s)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+  const fixedTouch=Object.freeze({".cancel": ["el(\".cancel\").scrollIntoView({block:'center'})", "(()=>{const r=el(\".cancel\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\".cancel\")"], ".commit": ["el(\".commit\").scrollIntoView({block:'center'})", "(()=>{const r=el(\".commit\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\".commit\")"], "[data-name=artLines]": ["el(\"[data-name=artLines]\").scrollIntoView({block:'center'})", "(()=>{const r=el(\"[data-name=artLines]\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\"[data-name=artLines]\")"], "[data-name=mediaSeconds]": ["el(\"[data-name=mediaSeconds]\").scrollIntoView({block:'center'})", "(()=>{const r=el(\"[data-name=mediaSeconds]\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\"[data-name=mediaSeconds]\")"], "[data-name=ratioW]": ["el(\"[data-name=ratioW]\").scrollIntoView({block:'center'})", "(()=>{const r=el(\"[data-name=ratioW]\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\"[data-name=ratioW]\")"], "[data-name=readerOffset]": ["el(\"[data-name=readerOffset]\").scrollIntoView({block:'center'})", "(()=>{const r=el(\"[data-name=readerOffset]\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\"[data-name=readerOffset]\")"], "input[type=checkbox]": ["el(\"input[type=checkbox]\").scrollIntoView({block:'center'})", "(()=>{const r=el(\"input[type=checkbox]\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\"input[type=checkbox]\")"], "textarea": ["el(\"textarea\").scrollIntoView({block:'center'})", "(()=>{const r=el(\"textarea\").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()", "panel.activeElement===el(\"textarea\")"]});
+  const tap=async selector=>{
+   const [scroll,center]=fixedTouch[selector];await run(scroll);await delay(110);
+   const pos=await run(center);
    await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...pos,id:0}]});
    await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await delay(90);
   };
@@ -180,7 +180,7 @@ try{
   assert.equal(await run("getComputedStyle(el('.masthead')).transitionDuration"),'0s');
   for(const [slug,selector,text,read,expect] of cases){
    await isolate(slug);await tap(selector);
-   assert.equal(await run(`panel.activeElement===el(${JSON.stringify(selector)})`),true,slug);
+   assert.equal(await run(fixedTouch[selector][2]),true,slug);
    if(text===null)await key('ArrowUp','ArrowUp',38);else await replace(text);
    assert.equal(await run(read),expect,slug);
    assert.equal(await run("getComputedStyle(el('.pulse,.veil')).animationName"),'none',slug);
