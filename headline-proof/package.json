@@ -1,0 +1,18 @@
+{
+  "name": "@brajesh31-dev/tidepost-gazette-ui-headline-proof",
+  "description": "Arrange existing copy into approximate lines without writing or altering the words.",
+  "version": "1.0.0",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "sideEffects": true,
+  "exports": "./headline-proof.js",
+  "files": [
+    "headline-proof.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
