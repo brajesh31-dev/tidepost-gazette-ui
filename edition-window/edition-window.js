@@ -21,7 +21,7 @@ const spec={
  rows:r=>[['Edition '+r.zoneOffset,...r.edition],['UTC',...r.utc],['Reader '+r.readerOffset,...r.reader]],
  paint:r=>r.utc.map((value,i)=>{
   const x=212+i*256,h=Number(value.slice(11,13)),m=Number(value.slice(14,16));
-  return `<g class="pulse" style="animation-delay:${i*85}ms"><circle cx="${x}" cy="130" r="53" fill="#faedc8" stroke="#8ba5cb" stroke-width="3"/><circle cx="${x}" cy="130" r="45" fill="none" stroke="#456797" stroke-dasharray="2 7"/><path d="M${x} 132v-30" stroke="#1e517f" stroke-width="4" transform="rotate(${h*30+m*.5} ${x} 130)"/><path d="M${x} 134V95" stroke="#d96a3d" stroke-width="2" transform="rotate(${m*6} ${x} 130)"/><circle cx="${x}" cy="130" r="4" fill="#2e4b6d"/><text x="${x}" y="210" text-anchor="middle" class="caption">${value.slice(11)}</text></g>`;
+  return `<g class="pulse" style="animation-delay:${i*85}ms"><circle cx="${x}" cy="130" r="56" fill="url(#rust)" stroke="#edcdab" stroke-width="1.7"/><circle cx="${x}" cy="130" r="48.5" fill="#faedc8" stroke="#375d83" stroke-width="2.8"/><circle cx="${x}" cy="130" r="43" fill="none" stroke="#456797" stroke-dasharray="2 7"/><path d="M${x} 132v-30" stroke="#1e517f" stroke-width="4" transform="rotate(${h*30+m*.5} ${x} 130)"/><path d="M${x} 134V95" stroke="#d96a3d" stroke-width="2" transform="rotate(${m*6} ${x} 130)"/><path d="M${x-34} 105q27-23 56-12" fill="none" stroke="#fff7dd" stroke-width="2.8" opacity=".84"/><circle cx="${x}" cy="130" r="5" fill="url(#rust)" stroke="#2e4b6d" stroke-width="1.4"/><text x="${x}" y="210" text-anchor="middle" class="caption">${value.slice(11)}</text></g>`;
  }).join('')
 };
 const css=`<style>
@@ -36,10 +36,14 @@ const defs=`<defs>
 <linearGradient id="rust" x2=".25" y2="1"><stop stop-color="#ffd39b"/><stop offset=".52" stop-color="#e77943"/><stop offset="1" stop-color="#a74933"/></linearGradient>
 <pattern id="stipple" width="13" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#f4e1b6" opacity=".25"/><path d="M4 8h4m2-6h2" stroke="#f4e1b6" stroke-width=".6" opacity=".24"/></pattern></defs>`;
 const art=`<svg aria-hidden="true" viewBox="0 0 680 300">${defs}
-<path d="M27 14h626l15 16v240l-15 15H27l-15-15V30Z" fill="url(#metal)" stroke="#94a7b9"/>
-<path d="M38 26h604l14 13v220l-14 14H38l-14-14V40Z" fill="url(#paper)" stroke="#c0cfda"/>
-<path d="M38 26h604l14 13v220l-14 14H38l-14-14V40Z" fill="url(#stipple)"/>
-${spec.engraving}<g class="impression"></g><text x="42" y="255" class="caption">${spec.plate}</text></svg>`;
+<defs><filter id="footShadow" x="-20%" y="-90%" width="140%" height="280%"><feGaussianBlur stdDeviation="9"/></filter>
+<pattern id="veneer" width="18" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h4m3 4h8m-10 2h3" stroke="#e8d2a7" opacity=".45" stroke-width=".45"/></pattern></defs>
+<ellipse cx="338" cy="236" rx="292" ry="24" fill="#173e58" opacity=".30" filter="url(#footShadow)"/>
+<path d="M46 45Q334 15 634 47l25 20 2 147-24 31H43l-24-22V69Z" fill="#bf9b72" stroke="#536b81" stroke-width="1.1"/>
+<path d="M46 45Q334 15 634 47l25 20 2 147-24 31H43l-24-22V69Z" fill="url(#veneer)" opacity=".70"/>
+<path d="M46 45Q334 15 634 47l25 20 2 147-24 31H43l-24-22V69Z" transform="translate(14 9) scale(.958 .93)" fill="#142c47" stroke="#20394f" stroke-width="1.3"/>
+<path d="M44 70q296-32 594-4m-587 158h582" fill="none" stroke="#ecd0a3" opacity=".63" stroke-width=".91"/>
+${spec.engraving}<g class="impression"></g><text x="76" y="244" class="caption" style="font-size:8.5px">${spec.plate}</text></svg>`;
 const field=([key,label,type,config={}])=>{
  const desc=config.help?`<small class="help" id="hint-${key}">${escape(config.help)}</small>`:'',a=`data-name="${key}" ${desc?`aria-describedby="hint-${key}"`:''}`;
  return `<label class="${type==='textarea'?'wide':''}">${escape(label)}${type==='textarea'?`<textarea rows="3" ${a}></textarea>`:type==='select'?`<select ${a}>${config.options.map(([v,w])=>`<option value="${escape(v)}">${escape(w)}</option>`).join('')}</select>`:`<input type="${type}" ${a} ${type==='number'?`min="${config.min??0}" max="${config.max??999999}" step="1"`:''} required>`}${desc}</label>`;
