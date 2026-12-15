@@ -1,0 +1,18 @@
+{
+  "name": "@brajesh31-dev/tidepost-gazette-ui-attribution-tally",
+  "description": "Audit editorial credits and flag entries without a usable label or source.",
+  "version": "1.0.0",
+  "type": "module",
+  "author": "Brajesh Kumar",
+  "license": "MIT",
+  "sideEffects": true,
+  "exports": "./attribution-tally.js",
+  "files": [
+    "attribution-tally.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
