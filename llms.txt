@@ -1,0 +1,15 @@
+# Tidepost Gazette UI
+Ten offline newsroom planning instruments. No external verification, media uploads, text generation, or publication.
+- [README](README.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Accessibility](docs/ACCESSIBILITY.md)
+- [Lead Story Proof](lead-story/README.md)
+- [Column Capacity](column-capacity/README.md)
+- [Reading-Time Estimate](reading-time/README.md)
+- [Deadline Order](deadline-order/README.md)
+- [Attribution Tally](attribution-tally/README.md)
+- [Coverage Checklist](coverage-checklist/README.md)
+- [Headline Line Proof](headline-proof/README.md)
+- [Edition Window](edition-window/README.md)
+- [Fact-Check Ledger](fact-check-ledger/README.md)
+- [Photo Crop Loss](photo-crop-loss/README.md)
