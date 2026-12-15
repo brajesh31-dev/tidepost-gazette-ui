@@ -49,3 +49,9 @@ Run `npm test` for model and import contracts, `npm run test:packages` for all e
 
 ## Project guides
 [Architecture](docs/ARCHITECTURE.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Asset notice](NOTICE.md) · [MIT license](LICENSE).
+
+## Hosted gallery and packages
+
+[Live tools](https://brajesh31-dev.github.io/tidepost-gazette-ui/) · [Versioned downloads](https://github.com/brajesh31-dev/tidepost-gazette-ui/releases)
+
+Use the `@brajesh31-dev` scope with `https://npm.pkg.github.com` to install `@brajesh31-dev/tidepost-gazette-ui@1.0.0` or one instrument from the list. Configure authentication without committing credentials. Browser-only websites can serve the tagged assets.
